@@ -153,7 +153,7 @@
     }
     .choices-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
       margin-top: 12px;
     }
@@ -168,6 +168,8 @@
       align-items: center;
       justify-content: center;
       aspect-ratio: 1 / 1;
+      min-width: 0;
+      overflow: hidden;
       transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
@@ -179,10 +181,11 @@
     }
     .shape-card:active { transform: scale(0.98); }
     .shape-card svg {
+      display: block;
       width: 100%;
-      height: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
       max-width: 220px;
-      max-height: 220px;
     }
     .error-msg {
       color: #dc2626;
@@ -268,6 +271,7 @@
     <section id="step-soundcheck" class="step">
       <h2>設備音量測試</h2>
       <p>請先將您的電腦或手機音量調整至適中大小（建議佩戴耳機），接著點擊下方按鈕播放測試提示音。</p>
+      <p style="color: var(--muted); font-size: 0.92rem;">iPhone 使用者：請先關閉<strong>靜音模式</strong>（手機側邊的開關），否則會聽不到提示音。</p>
       <div class="audio-controls">
         <button class="btn audio-btn" id="play-beep-btn" onclick="playTestBeeps()">🔊 播放測試提示音</button>
       </div>
@@ -289,9 +293,10 @@
     <section id="step-instructions" class="step">
       <h2>實驗指導語</h2>
       <div class="info-box">
-        想像你正在探索一個外星星球，畫面上會出現<strong>兩個外星生物的輪廓</strong>，同時你會聽到一個<strong>外星生物的台語名字</strong>。請憑第一直覺，選出你覺得這個名字<strong>比較適合哪一個外星生物</strong>。
+        想像你正在探索一個外星星球，畫面上會出現<strong>兩個外星生物的輪廓</strong>，同時你會聽到一個<strong>外星生物的名字</strong>。請憑第一直覺，選出你覺得這個名字<strong>比較適合哪一個外星生物</strong>。
       </div>
       <p>• 答案沒有對錯之分，請不要過度思考，依照直覺快速作答即可。</p>
+      <p>• 這些名字不是真正的台語詞彙，所以不知道意思是正常的。</p>
       <p>• 每一題音檔會自動播放一次；若沒聽清楚，可點擊「重播聲音」按鈕再聽一次。</p>
       <p>• 接下來會先進行 <strong>2 題練習題</strong>，熟悉操作後即進入 <strong>24 題正式測驗</strong>。</p>
       <button class="btn" onclick="startExperiment()">開始練習題</button>
@@ -443,6 +448,7 @@
     let currentReplayCount = 0;
     let currentAudioObj = null;
     let recordedTrials = [];
+    const CLICK_LOCK_MS = 400;   // 新題目出現後 400 ms 內的點擊不計（避免連點誤答下一題）
 
     function showStep(stepId) {
       document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
@@ -773,6 +779,7 @@
     }
 
     function recordResponse(chosenSide) {
+      if (performance.now() - trialStartTime < CLICK_LOCK_MS) return;
       const rt = Math.round(performance.now() - trialStartTime);
       const trial = trialQueue[currentTrialIndex];
       const chosenType = chosenSide === "left" ? trial.leftLabel : trial.rightLabel;
