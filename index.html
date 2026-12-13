@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台語聽覺與視覺感知測驗</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --accent-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    h1 { font-size: 1.45rem; margin-top: 0; color: #0f172a; }
+    h2 { font-size: 1.2rem; margin-top: 0; color: #0f172a; }
+    p { margin: 0 0 14px 0; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .info-box {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .radio-option {
+      flex: 1 1 auto;
+      min-width: 64px;
+      text-align: center;
+    }
+    .radio-option input { display: none; }
+    .radio-option span {
+      display: block;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .radio-option input:checked + span {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      width: 100%;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .trial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .audio-controls {
+      text-align: center;
+      margin: 16px 0 22px 0;
+    }
+    .audio-btn {
+      width: auto;
+      padding: 10px 24px;
+      border-radius: 999px;
+    }
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .shape-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1 / 1;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .shape-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+      transform: translateY(-2px);
+    }
+    .shape-card:active { transform: scale(0.98); }
+    .shape-card svg {
+      width: 100%;
+      height: 100%;
+      max-width: 220px;
+      max-height: 220px;
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.9rem;
+      margin-top: 6px;
+      display: none;
+    }
+    @media (max-width: 480px) {
+      .container { padding: 20px 16px; }
+      .choices-grid { gap: 10px; }
+      .shape-card { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Step 1: Informed Consent -->
+    <section id="step-consent" class="step active">
+      <h1>台語語音與視覺感知測驗</h1>
+      <div class="info-box">
+        <strong>研究說明與知情同意書</strong><br />
+        您好！我是國立臺灣大學語言學研究所碩一的花湧惠，此為我的聲韻學課程期末研究，旨在了解台語聽者在聽到特定語音時，對不同視覺圖像產生的第一直覺反應。
+      </div>
+      <p><strong>實驗流程：</strong>本實驗包含簡短的語言背景詢問、聲音測試，以及 26 題聽音選圖測驗，全程約需 <strong>5～8 分鐘</strong>。請在安靜環境下使用耳機或開啟裝置音量進行。</p>
+      <p><strong>參與條件：</strong>年滿 <strong>20 至 35 歲</strong>，且具備基本台語「聽力」理解能力（自評 3 分以上，滿分 5 分）。</p>
+      <p><strong>隱私保護：</strong>本實驗採完全匿名方式收集資料，不會記錄您的姓名或個人身分識別資訊，所得數據僅供學術研究與統計分析使用。您可隨時關閉視窗退出實驗。</p>
+      <div class="form-group" style="margin-top: 20px;">
+        <label style="display: flex; align-items: flex-start; gap: 10px; font-weight: normal; cursor: pointer;">
+          <input type="checkbox" id="consent-check" style="margin-top: 5px; width: 18px; height: 18px;" />
+          <span>我已詳閱上述說明，並同意參與本研究。</span>
+        </label>
+        <div id="consent-error" class="error-msg">請勾選同意方可繼續。</div>
+      </div>
+      <button class="btn" onclick="goToScreening()">同意並開始</button>
+    </section>
+
+    <!-- Step 2: Screening -->
+    <section id="step-screening" class="step">
+      <h2>基本資格確認</h2>
+      <p style="color: var(--muted); font-size: 0.92rem;">請依實際情況填寫以下三題，系統將確認是否符合本次收案條件。</p>
+
+      <div class="form-group">
+        <label for="age-input">1. 您的實際年齡？（20–35 歲方可參加）</label>
+        <input type="number" id="age-input" min="10" max="99" placeholder="例如：24" />
+      </div>
+
+      <div class="form-group">
+        <label>2. 您的台語「聽」的能力如何？（1 = 完全聽不懂 ～ 5 = 完全聽得懂）</label>
+        <div class="radio-group" id="listen-group">
+          <label class="radio-option"><input type="radio" name="listen" value="1" /><span>1 分</span></label>
+          <label class="radio-option"><input type="radio" name="listen" value="2" /><span>2 分</span></label>
+          <label class="radio-option"><input type="radio" name="listen" value="3" /><span>3 分</span></label>
+          <label class="radio-option"><input type="radio" name="listen" value="4" /><span>4 分</span></label>
+          <label class="radio-option"><input type="radio" name="listen" value="5" /><span>5 分</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>3. 您的台語「說」的能力如何？（1 = 完全不會說 ～ 5 = 非常流利）</label>
+        <div class="radio-group" id="speak-group">
+          <label class="radio-option"><input type="radio" name="speak" value="1" /><span>1 分</span></label>
+          <label class="radio-option"><input type="radio" name="speak" value="2" /><span>2 分</span></label>
+          <label class="radio-option"><input type="radio" name="speak" value="3" /><span>3 分</span></label>
+          <label class="radio-option"><input type="radio" name="speak" value="4" /><span>4 分</span></label>
+          <label class="radio-option"><input type="radio" name="speak" value="5" /><span>5 分</span></label>
+        </div>
+      </div>
+
+      <div id="screening-error" class="error-msg">請完整填寫所有問題。</div>
+      <button class="btn" onclick="submitScreening()">下一步</button>
+    </section>
+
+    <!-- Step 2B: Ineligible Thank You -->
+    <section id="step-ineligible" class="step">
+      <h2>感謝您的熱心參與！</h2>
+      <div class="info-box">
+        由於本研究的實驗設計限制收案年齡為 <strong>20 至 35 歲</strong>，且需具備<strong>台語聽力自評 3 分（含）以上</strong>之條件，您目前暫不符合本次受試者招募標準，系統未記錄您的任何作答資料。
+      </div>
+      <p>非常感謝您撥冗支持，祝您順心！</p>
+    </section>
+
+    <!-- Step 3: Sound Check -->
+    <section id="step-soundcheck" class="step">
+      <h2>設備音量測試</h2>
+      <p>請先將您的電腦或手機音量調整至適中大小（建議佩戴耳機），接著點擊下方按鈕播放測試提示音。</p>
+      <div class="audio-controls">
+        <button class="btn audio-btn" id="play-beep-btn" onclick="playTestBeeps()">🔊 播放測試提示音</button>
+      </div>
+      <div class="form-group">
+        <label>請問您剛剛總共聽到幾聲「嗶」聲？</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="beep-ans" value="1" /><span>1 聲</span></label>
+          <label class="radio-option"><input type="radio" name="beep-ans" value="2" /><span>2 聲</span></label>
+          <label class="radio-option"><input type="radio" name="beep-ans" value="3" /><span>3 聲</span></label>
+          <label class="radio-option"><input type="radio" name="beep-ans" value="4" /><span>4 聲</span></label>
+        </div>
+        <div id="beep-error" class="error-msg">答案不正確或尚未播放，請確認裝置未靜音後重新播放測試。</div>
+      </div>
+      <button class="btn" id="soundcheck-next-btn" onclick="verifySoundCheck()">確認有聽到聲音，進入練習</button>
+      <p id="preload-status" style="font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 10px;">正在背景預載實驗音檔...</p>
+    </section>
+
+    <!-- Step 4: Instructions -->
+    <section id="step-instructions" class="step">
+      <h2>實驗指導語</h2>
+      <div class="info-box">
+        想像你正在探索一個外星星球，畫面上會出現<strong>兩個外星生物的輪廓</strong>，同時你會聽到一個<strong>外星生物的台語名字</strong>。請憑第一直覺，選出你覺得這個名字<strong>比較適合哪一個外星生物</strong>。
+      </div>
+      <p>• 答案沒有對錯之分，請不要過度思考，依照直覺快速作答即可。</p>
+      <p>• 每一題音檔會自動播放一次；若沒聽清楚，可點擊「重播聲音」按鈕再聽一次。</p>
+      <p>• 接下來會先進行 <strong>2 題練習題</strong>，熟悉操作後即進入 <strong>24 題正式測驗</strong>。</p>
+      <button class="btn" onclick="startExperiment()">開始練習題</button>
+    </section>
+
+    <!-- Step 5: Experiment Trials -->
+    <section id="step-trial" class="step">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="trial-header">
+        <span class="badge" id="trial-phase-badge">練習階段</span>
+        <span id="trial-counter">練習第 1 / 2 題</span>
+      </div>
+      <p style="text-align: center; font-weight: 600; font-size: 1.05rem; margin: 8px 0;">
+        請憑第一直覺，選擇這個名字比較適合哪一個生物：
+      </p>
+      <div class="audio-controls">
+        <button class="btn btn-secondary audio-btn" id="replay-btn" onclick="replayTrialAudio()">🔊 重播聲音</button>
+      </div>
+      <div class="choices-grid">
+        <div class="shape-card" id="left-card" onclick="recordResponse('left')"></div>
+        <div class="shape-card" id="right-card" onclick="recordResponse('right')"></div>
+      </div>
+    </section>
+
+    <!-- Step 6: Background Questionnaire -->
+    <section id="step-background" class="step">
+      <h2>語言背景問卷（最後一步）</h2>
+      <p style="color: var(--muted); font-size: 0.92rem;">測驗已完成！請填寫以下簡短背景問題並送出資料。</p>
+
+      <div class="form-group">
+        <label>4. 您小時候家中是否使用台語？</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="home-tw" value="經常" /><span>經常</span></label>
+          <label class="radio-option"><input type="radio" name="home-tw" value="偶爾" /><span>偶爾</span></label>
+          <label class="radio-option"><input type="radio" name="home-tw" value="幾乎不用" /><span>幾乎不用</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="hometown-input">5. 您主要在台灣哪個縣市長大？</label>
+        <select id="hometown-input">
+          <option value="">請選擇縣市</option>
+          <option value="臺北市">臺北市</option>
+          <option value="新北市">新北市</option>
+          <option value="基隆市">基隆市</option>
+          <option value="桃園市">桃園市</option>
+          <option value="新竹市">新竹市</option>
+          <option value="新竹縣">新竹縣</option>
+          <option value="苗栗縣">苗栗縣</option>
+          <option value="臺中市">臺中市</option>
+          <option value="彰化縣">彰化縣</option>
+          <option value="南投縣">南投縣</option>
+          <option value="雲林縣">雲林縣</option>
+          <option value="嘉義市">嘉義市</option>
+          <option value="嘉義縣">嘉義縣</option>
+          <option value="臺南市">臺南市</option>
+          <option value="高雄市">高雄市</option>
+          <option value="屏東縣">屏東縣</option>
+          <option value="宜蘭縣">宜蘭縣</option>
+          <option value="花蓮縣">花蓮縣</option>
+          <option value="臺東縣">臺東縣</option>
+          <option value="澎湖縣">澎湖縣</option>
+          <option value="金門縣">金門縣</option>
+          <option value="連江縣">連江縣</option>
+          <option value="其他地區">其他地區</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>6. 您是否曾修過語言學相關課程（例如語音學、音韻學）？</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="ling-course" value="是" /><span>是</span></label>
+          <label class="radio-option"><input type="radio" name="ling-course" value="否" /><span>否</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="purpose-input">7. 您覺得這個實驗在研究什麼？（選填）</label>
+        <textarea id="purpose-input" rows="2" placeholder="歡迎寫下您的猜測或想法..."></textarea>
+      </div>
+
+      <div id="bg-error" class="error-msg">請完整回答第 4 至 6 題後方可送出。</div>
+      <button class="btn" id="submit-all-btn" onclick="submitAllData()">完成並送出實驗資料</button>
+    </section>
+
+    <!-- Step 7: Complete -->
+    <section id="step-complete" class="step">
+      <h2>資料已成功送出，非常感謝您的參與！祝福您天天開心快樂！</h2>
+      <div class="info-box">
+        <strong>實驗說明（事後釋疑）：</strong><br />
+        本研究探討心理語言學與音韻學中的「語音象徵（Sound Symbolism / Bouba-Kiki 效應）」，想了解台語中的雙唇塞音（如 p, ph）與圓唇母音（u）是否會讓聽者更傾向將聲音聯想至圓潤的輪廓。為避免影響其他尚未參與的朋友，請暫時不要向他人透露實驗目的，再次感謝您的協助！
+      </div>
+      <p style="color: var(--muted); font-size: 0.9rem;">您的受試者編號：<span id="final-pid"></span>（現在可以安全關閉此視窗）</p>
+    </section>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Google Apps Script API 網址與基本設定
+    // ==========================================
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxBl2tV808cr6_Gxaihht62SQu_-fJPU9lAsZtTEqVFa-S9yjab870vGyGFr2EfXhOHnQ/exec";
+    const AUDIO_FOLDER = "./audio/";
+    const AUDIO_EXT = ".mp3"; // 若檔名為大寫 .MP3 請改為 ".MP3"
+
+    // 來自 stimulus_acoustics.csv 的完整 26 筆刺激項資料
+    const STIMULI_DATA = [
+      // Practice (2)
+      { word: "ga3-la3", type: "practice", task: "size", consonant: "filler", vowel: "a", frame: "NA", duration_s: 0.844, syl1_F0: 270, syl2_F0: 197 },
+      { word: "tse2-ge2", type: "practice", task: "shape", consonant: "filler", vowel: "e", frame: "NA", duration_s: 0.860, syl1_F0: 264, syl2_F0: 204 },
+      // Critical (16)
+      { word: "pi7-phi7", type: "critical", task: "shape", consonant: "labial", vowel: "i", frame: "A", duration_s: 0.940, syl1_F0: 185, syl2_F0: 233 },
+      { word: "phi7-pi7", type: "critical", task: "shape", consonant: "labial", vowel: "i", frame: "A", duration_s: 0.980, syl1_F0: 182, syl2_F0: 212 },
+      { word: "pi2-phi7", type: "critical", task: "shape", consonant: "labial", vowel: "i", frame: "B", duration_s: 0.972, syl1_F0: 257, syl2_F0: 207 },
+      { word: "phi2-pi7", type: "critical", task: "shape", consonant: "labial", vowel: "i", frame: "B", duration_s: 0.820, syl1_F0: 258, syl2_F0: 212 },
+      { word: "pu7-phu7", type: "critical", task: "shape", consonant: "labial", vowel: "u", frame: "A", duration_s: 0.860, syl1_F0: 184, syl2_F0: 222 },
+      { word: "phu7-pu7", type: "critical", task: "shape", consonant: "labial", vowel: "u", frame: "A", duration_s: 0.908, syl1_F0: 185, syl2_F0: 230 },
+      { word: "pu2-phu7", type: "critical", task: "shape", consonant: "labial", vowel: "u", frame: "B", duration_s: 0.932, syl1_F0: 257, syl2_F0: 207 },
+      { word: "phu2-pu7", type: "critical", task: "shape", consonant: "labial", vowel: "u", frame: "B", duration_s: 0.844, syl1_F0: 266, syl2_F0: 199 },
+      { word: "ki7-khi7", type: "critical", task: "shape", consonant: "velar", vowel: "i", frame: "A", duration_s: 0.812, syl1_F0: 174, syl2_F0: 230 },
+      { word: "khi7-ki7", type: "critical", task: "shape", consonant: "velar", vowel: "i", frame: "A", duration_s: 0.868, syl1_F0: 187, syl2_F0: 211 },
+      { word: "ki2-khi7", type: "critical", task: "shape", consonant: "velar", vowel: "i", frame: "B", duration_s: 0.852, syl1_F0: 251, syl2_F0: 199 },
+      { word: "khi2-ki7", type: "critical", task: "shape", consonant: "velar", vowel: "i", frame: "B", duration_s: 0.884, syl1_F0: 260, syl2_F0: 205 },
+      { word: "ku7-khu7", type: "critical", task: "shape", consonant: "velar", vowel: "u", frame: "A", duration_s: 0.964, syl1_F0: 179, syl2_F0: 225 },
+      { word: "khu7-ku7", type: "critical", task: "shape", consonant: "velar", vowel: "u", frame: "A", duration_s: 0.940, syl1_F0: 181, syl2_F0: 215 },
+      { word: "ku2-khu7", type: "critical", task: "shape", consonant: "velar", vowel: "u", frame: "B", duration_s: 0.996, syl1_F0: 260, syl2_F0: 211 },
+      { word: "khu2-ku7", type: "critical", task: "shape", consonant: "velar", vowel: "u", frame: "B", duration_s: 0.844, syl1_F0: 266, syl2_F0: 203 },
+      // Fillers (8; size task)
+      { word: "la5-sa5", type: "filler", task: "size", consonant: "filler", vowel: "a", frame: "NA", duration_s: 0.932, syl1_F0: 201, syl2_F0: 181 },
+      { word: "sa3-la3", type: "filler", task: "size", consonant: "filler", vowel: "a", frame: "NA", duration_s: 0.748, syl1_F0: 277, syl2_F0: 187 },
+      { word: "ha2-la2", type: "filler", task: "size", consonant: "filler", vowel: "a", frame: "NA", duration_s: 0.756, syl1_F0: 236, syl2_F0: 158 },
+      { word: "ga7-ha3", type: "filler", task: "size", consonant: "filler", vowel: "a", frame: "NA", duration_s: 0.748, syl1_F0: 170, syl2_F0: 174 },
+      { word: "le5-se5", type: "filler", task: "size", consonant: "filler", vowel: "e", frame: "NA", duration_s: 0.868, syl1_F0: 202, syl2_F0: 196 },
+      { word: "ge5-se5", type: "filler", task: "size", consonant: "filler", vowel: "e", frame: "NA", duration_s: 0.836, syl1_F0: 196, syl2_F0: 179 },
+      { word: "se2-ge2", type: "filler", task: "size", consonant: "filler", vowel: "e", frame: "NA", duration_s: 0.748, syl1_F0: 263, syl2_F0: 197 },
+      { word: "he2-ge2", type: "filler", task: "size", consonant: "filler", vowel: "e", frame: "NA", duration_s: 0.868, syl1_F0: 261, syl2_F0: 210 }
+    ];
+
+    // ==========================================
+    // 2. 狀態管理與音檔預載
+    // ==========================================
+    const participantId = "P" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 90 + 10);
+    let screeningData = {};
+    let targetBeepCount = 0;
+    let audioCache = {};
+    let audioLoadErrors = 0;
+    let trialQueue = [];
+    let currentTrialIndex = 0;
+    let trialStartTime = 0;
+    let currentReplayCount = 0;
+    let currentAudioObj = null;
+    let recordedTrials = [];
+
+    function showStep(stepId) {
+      document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+      document.getElementById(stepId).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function preloadAllAudios() {
+      let loadedCount = 0;
+      const total = STIMULI_DATA.length;
+      const statusEl = document.getElementById("preload-status");
+
+      STIMULI_DATA.forEach(item => {
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.src = AUDIO_FOLDER + item.word + AUDIO_EXT;
+        audio.addEventListener("canplaythrough", () => {
+          loadedCount++;
+          if (statusEl) statusEl.textContent = `實驗音檔預載進度：${loadedCount} / ${total}`;
+        }, { once: true });
+        audio.addEventListener("error", () => {
+          audioLoadErrors++;
+          loadedCount++;
+          if (statusEl) statusEl.textContent = `音檔載入異常（${audioLoadErrors} 個檔案未找到，請確認路徑）`;
+        }, { once: true });
+        audioCache[item.word] = audio;
+      });
+    }
+
+    // ==========================================
+    // 3. 知情同意與篩選流程
+    // ==========================================
+    function goToScreening() {
+      const checked = document.getElementById("consent-check").checked;
+      const err = document.getElementById("consent-error");
+      if (!checked) {
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+      showStep("step-screening");
+    }
+
+    function submitScreening() {
+      const age = parseInt(document.getElementById("age-input").value, 10);
+      const listenEl = document.querySelector('input[name="listen"]:checked');
+      const speakEl = document.querySelector('input[name="speak"]:checked');
+      const err = document.getElementById("screening-error");
+
+      if (isNaN(age) || !listenEl || !speakEl) {
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+
+      const listenScore = parseInt(listenEl.value, 10);
+      const speakScore = parseInt(speakEl.value, 10);
+
+      // 3.2 節篩選條件：20-35歲且台語聽力 >= 3分
+      if (age < 20 || age > 35 || listenScore < 3) {
+        showStep("step-ineligible");
+        return;
+      }
+
+      screeningData = {
+        age: age,
+        tw_listening: listenScore,
+        tw_speaking: speakScore
+      };
+
+      preloadAllAudios();
+      showStep("step-soundcheck");
+    }
+
+    // ==========================================
+    // 4. Web Audio API 嗶聲測試
+    // ==========================================
+    function playTestBeeps() {
+      const btn = document.getElementById("play-beep-btn");
+      btn.disabled = true;
+      targetBeepCount = Math.floor(Math.random() * 3) + 2; // 隨機 2, 3, 4 聲
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+
+      for (let i = 0; i < targetBeepCount; i++) {
+        const startTime = ctx.currentTime + i * 0.45;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, startTime);
+        gain.gain.setValueAtTime(0.25, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.2);
+      }
+
+      setTimeout(() => {
+        btn.disabled = false;
+      }, targetBeepCount * 450 + 200);
+    }
+
+    function verifySoundCheck() {
+      const ansEl = document.querySelector('input[name="beep-ans"]:checked');
+      const err = document.getElementById("beep-error");
+      if (!ansEl || targetBeepCount === 0 || parseInt(ansEl.value, 10) !== targetBeepCount) {
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+      showStep("step-instructions");
+    }
+
+    // ==========================================
+    // 5. 同骨架點 SVG 圖形生成器 (3.4 節)
+    // ==========================================
+    function generateSkeletonPairs() {
+      const pairs = [];
+      const pointCounts = [5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8, 6];
+      for (let p = 0; p < pointCounts.length; p++) {
+        const n = pointCounts[p];
+        const pts = [];
+        const baseAngleOffset = (p * 0.618 * Math.PI * 2) % (Math.PI * 2);
+        for (let i = 0; i < n; i++) {
+          const angle = baseAngleOffset + (i / n) * Math.PI * 2;
+          const r = (i % 2 === 0) ? (82 + ((p * 7 + i * 13) % 14)) : (36 + ((p * 11 + i * 5) % 12));
+          pts.push({
+            x: 120 + r * Math.cos(angle),
+            y: 120 + r * Math.sin(angle)
+          });
+        }
+        pairs.push({ id: p + 1, points: pts });
+      }
+      return pairs;
+    }
+
+    function buildSpikySVG(points) {
+      const d = points.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ") + " Z";
+      return `<svg viewBox="0 0 240 240"><path d="${d}" fill="#64748b" stroke="#334155" stroke-width="3" stroke-linejoin="miter"/></svg>`;
+    }
+
+    function buildRoundSVG(points) {
+      const n = points.length;
+      const tension = 0.5;
+      let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)} `;
+      for (let i = 0; i < n; i++) {
+        const p0 = points[(i - 1 + n) % n];
+        const p1 = points[i];
+        const p2 = points[(i + 1) % n];
+        const p3 = points[(i + 2) % n];
+
+        const cp1x = p1.x + (p2.x - p0.x) / 6 * (tension * 2);
+        const cp1y = p1.y + (p2.y - p0.y) / 6 * (tension * 2);
+        const cp2x = p2.x - (p3.x - p1.x) / 6 * (tension * 2);
+        const cp2y = p2.y - (p3.y - p1.y) / 6 * (tension * 2);
+
+        d += `C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} `;
+      }
+      d += "Z";
+      return `<svg viewBox="0 0 240 240"><path d="${d}" fill="#64748b" stroke="#334155" stroke-width="3"/></svg>`;
+    }
+
+    function buildSizeFillerSVGs(seedIndex) {
+      const isRoundBase = seedIndex % 2 === 0;
+      const basePts = [];
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * Math.PI * 2 + seedIndex * 0.4;
+        const r = (i % 2 === 0) ? 46 : 26;
+        basePts.push({ x: 120 + r * Math.cos(angle), y: 120 + r * Math.sin(angle) });
+      }
+      const largePts = basePts.map(pt => ({
+        x: 120 + (pt.x - 120) * 1.8,
+        y: 120 + (pt.y - 120) * 1.8
+      }));
+      const smallSVG = isRoundBase ? buildRoundSVG(basePts) : buildSpikySVG(basePts);
+      const largeSVG = isRoundBase ? buildRoundSVG(largePts) : buildSpikySVG(largePts);
+      return { smallSVG, largeSVG };
+    }
+
+    // ==========================================
+    // 6. 實驗排程與試次執行 (3.5 節)
+    // ==========================================
+    function buildExperimentQueue() {
+      const allPairs = generateSkeletonPairs();
+      const criticalPairs = shuffle(allPairs.slice(0, 16));
+      const practiceShapePair = allPairs[16];
+
+      const practiceSizeItem = STIMULI_DATA.find(s => s.type === "practice" && s.task === "size");
+      const practiceShapeItem = STIMULI_DATA.find(s => s.type === "practice" && s.task === "shape");
+      const sizePracticeSVGs = buildSizeFillerSVGs(0);
+
+      const practiceTrials = [
+        {
+          ...practiceSizeItem,
+          shape_pair_id: "P_size",
+          target_side: "left",
+          leftHTML: sizePracticeSVGs.largeSVG,
+          rightHTML: sizePracticeSVGs.smallSVG,
+          leftLabel: "large",
+          rightLabel: "small"
+        },
+        {
+          ...practiceShapeItem,
+          shape_pair_id: "P_shape",
+          target_side: "right",
+          leftHTML: buildSpikySVG(practiceShapePair.points),
+          rightHTML: buildRoundSVG(practiceShapePair.points),
+          leftLabel: "spiky",
+          rightLabel: "round"
+        }
+      ];
+
+      const conditions = [
+        { consonant: "labial", vowel: "i" },
+        { consonant: "labial", vowel: "u" },
+        { consonant: "velar", vowel: "i" },
+        { consonant: "velar", vowel: "u" }
+      ];
+
+      let criticalTrials = [];
+      let pairCursor = 0;
+
+      conditions.forEach(cond => {
+        const items = shuffle(
+          STIMULI_DATA.filter(s => s.type === "critical" && s.consonant === cond.consonant && s.vowel === cond.vowel)
+        );
+        const sides = shuffle(["left", "left", "right", "right"]);
+        items.forEach((item, idx) => {
+          const roundSide = sides[idx];
+          const pair = criticalPairs[pairCursor++];
+          const roundSVG = buildRoundSVG(pair.points);
+          const spikySVG = buildSpikySVG(pair.points);
+
+          criticalTrials.push({
+            ...item,
+            shape_pair_id: pair.id,
+            target_side: roundSide,
+            leftHTML: roundSide === "left" ? roundSVG : spikySVG,
+            rightHTML: roundSide === "right" ? roundSVG : spikySVG,
+            leftLabel: roundSide === "left" ? "round" : "spiky",
+            rightLabel: roundSide === "right" ? "round" : "spiky"
+          });
+        });
+      });
+
+      const fillerItems = shuffle(STIMULI_DATA.filter(s => s.type === "filler"));
+      const fillerSides = shuffle(["left", "left", "left", "left", "right", "right", "right", "right"]);
+      const fillerTrials = fillerItems.map((item, idx) => {
+        const largeSide = fillerSides[idx];
+        const svgs = buildSizeFillerSVGs(idx + 1);
+        return {
+          ...item,
+          shape_pair_id: "F_" + (idx + 1),
+          target_side: largeSide,
+          leftHTML: largeSide === "left" ? svgs.largeSVG : svgs.smallSVG,
+          rightHTML: largeSide === "right" ? svgs.largeSVG : svgs.smallSVG,
+          leftLabel: largeSide === "left" ? "large" : "small",
+          rightLabel: largeSide === "right" ? "large" : "small"
+        };
+      });
+
+      const mainTrials = shuffle([...criticalTrials, ...fillerTrials]);
+      return [...practiceTrials, ...mainTrials];
+    }
+
+    function startExperiment() {
+      trialQueue = buildExperimentQueue();
+      currentTrialIndex = 0;
+      recordedTrials = [];
+      showStep("step-trial");
+      renderCurrentTrial();
+    }
+
+    function renderCurrentTrial() {
+      const trial = trialQueue[currentTrialIndex];
+      const isPractice = trial.type === "practice";
+
+      document.getElementById("trial-phase-badge").textContent = isPractice ? "練習階段" : "正式測驗";
+      document.getElementById("trial-phase-badge").style.background = isPractice ? "#fef3c7" : "#e0e7ff";
+      document.getElementById("trial-phase-badge").style.color = isPractice ? "#92400e" : "#3730a3";
+
+      if (isPractice) {
+        document.getElementById("trial-counter").textContent = `練習第 ${currentTrialIndex + 1} / 2 題`;
+        document.getElementById("progress-fill").style.width = `${((currentTrialIndex + 1) / 2) * 100}%`;
+      } else {
+        const mainIdx = currentTrialIndex - 1;
+        document.getElementById("trial-counter").textContent = `正式第 ${mainIdx} / 24 題`;
+        document.getElementById("progress-fill").style.width = `${(mainIdx / 24) * 100}%`;
+      }
+
+      document.getElementById("left-card").innerHTML = trial.leftHTML;
+      document.getElementById("right-card").innerHTML = trial.rightHTML;
+
+      currentReplayCount = 0;
+      playTrialAudio(trial.word);
+      trialStartTime = performance.now();
+    }
+
+    function playTrialAudio(word) {
+      if (currentAudioObj) {
+        currentAudioObj.pause();
+        currentAudioObj.currentTime = 0;
+      }
+      const audio = audioCache[word] || new Audio(AUDIO_FOLDER + word + AUDIO_EXT);
+      currentAudioObj = audio;
+      audio.currentTime = 0;
+      audio.play().catch(err => {
+        console.warn("Audio playback warning:", err);
+      });
+    }
+
+    function replayTrialAudio() {
+      const trial = trialQueue[currentTrialIndex];
+      currentReplayCount++;
+      playTrialAudio(trial.word);
+    }
+
+    function recordResponse(chosenSide) {
+      const rt = Math.round(performance.now() - trialStartTime);
+      const trial = trialQueue[currentTrialIndex];
+      const chosenType = chosenSide === "left" ? trial.leftLabel : trial.rightLabel;
+
+      recordedTrials.push({
+        participant_id: participantId,
+        trial_order: currentTrialIndex + 1,
+        trial_type: trial.type,
+        task: trial.task,
+        word: trial.word,
+        consonant: trial.consonant,
+        vowel: trial.vowel,
+        frame: trial.frame,
+        duration_s: trial.duration_s,
+        syl1_F0: trial.syl1_F0,
+        syl2_F0: trial.syl2_F0,
+        shape_pair_id: trial.shape_pair_id,
+        target_side: trial.target_side,
+        chosen_side: chosenSide,
+        chosen_type: chosenType,
+        chose_round: trial.task === "shape" ? (chosenType === "round" ? 1 : 0) : "",
+        chose_large: trial.task === "size" ? (chosenType === "large" ? 1 : 0) : "",
+        rt_ms: rt,
+        replay_count: currentReplayCount,
+        audio_load_errors: audioLoadErrors
+      });
+
+      currentTrialIndex++;
+      if (currentTrialIndex < trialQueue.length) {
+        renderCurrentTrial();
+      } else {
+        showStep("step-background");
+      }
+    }
+
+    // ==========================================
+    // 7. 背景問卷與送出至 Google Sheets
+    // ==========================================
+    async function submitAllData() {
+      const homeTwEl = document.querySelector('input[name="home-tw"]:checked');
+      const hometown = document.getElementById("hometown-input").value;
+      const lingCourseEl = document.querySelector('input[name="ling-course"]:checked');
+      const purpose = document.getElementById("purpose-input").value.trim();
+      const err = document.getElementById("bg-error");
+
+      if (!homeTwEl || !hometown || !lingCourseEl) {
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+
+      const submitBtn = document.getElementById("submit-all-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "資料傳送中，請稍候...";
+
+      const timestamp = new Date().toISOString();
+      const userAgent = navigator.userAgent;
+
+      const finalRows = recordedTrials.map(row => ({
+        timestamp: timestamp,
+        ...row,
+        age: screeningData.age,
+        tw_listening: screeningData.tw_listening,
+        tw_speaking: screeningData.tw_speaking,
+        home_tw_use: homeTwEl.value,
+        hometown: hometown,
+        linguistics_course: lingCourseEl.value,
+        guessed_purpose: purpose,
+        user_agent: userAgent
+      }));
+
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ trials: finalRows })
+        });
+        document.getElementById("final-pid").textContent = participantId;
+        showStep("step-complete");
+      } catch (e) {
+        alert("網路連線似乎不穩定，請再點擊一次送出按鈕。");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "重新送出實驗資料";
+      }
+    }
+  </script>
+</body>
+</html>
